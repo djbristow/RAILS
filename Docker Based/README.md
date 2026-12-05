@@ -4,7 +4,7 @@
 
 # Version
 
-* 2.7.4- 2026-11-20
+* 2.7.6- 2026-12-05
  
 Docker based components are the partial realization of RAILS software model of an automated system to assist the model railroader achieve realism in the operation of a model railroad. These components are the micro-services that are conatinerized and typically run on a PC (Linux, Mac, or Windows) or Single Board Computer running Linux.
 
@@ -18,14 +18,14 @@ The three groups of docker components are: IoT Services, Data Services, Single P
 |MPPM|**M**odel **P**rojects and **P**urchase **M**anager allows a user to enter information about their projects and purchases|3008|4.1.7|2026-10-29|
 |MRIM|**M**odel **R**ailroad **I**nventory **M**anager allows a user to enter information about their inventoried items|3001|5.6.7|2026-10-29|
 |MRLM|**M**odel **R**ailroad **L**ayout **M**anager allows a user to enter information about their layout and control elements of it|3004|4.3.0|2026-11-19|
-|RSRM|**R**olling**s**tock **R**FID **M**anager allows a user to match a RFID value to a rolling stock road name and number|3002|6.1.7|2026-10-29|
+|RSRM|**R**olling**s**tock **R**FID **M**anager allows a user to match a RFID value to a rolling stock road name and number|3002|6.1.8|2026-11-22|
 |MROM|**M**odel **R**ailroad **O**perations **M**anager allows a user to manage operations of a model railroad|3020|1.1.6|2026-10-29|
 |Data Services|----------------------------------------------------------|
 |MRFM|**M**odel **R**ailroad **F**ile **M**anager  allows the user to upload image files for the use by the MRIM component|3030|2.8.4|2026-10-29|
-|PPDS|**P**lans and **P**urchases **D**ata **S**ervices  provides REST access to model railroad projects and purchases documents|3008|3.0.29|2026-10-29|
-|RIDS|**R**ailroad **I**nventory **D**ata **S**ervices provides REST access to railroad inventory documents|3000|3.2.8|2026-10-29|
-|RLDS|**R**ailroad **L**ayout **D**ata **S**ervices provides REST access to model railroad layout collections|3006|3.2.0|2026-11-19|
-|RODS|**R**ailroad **O**perations **D**ata **S**ervices provides REST access to railroad operations documents|3040|1.1.6|2026-10-29|
+|PPDS|**P**lans and **P**urchases **D**ata **S**ervices  provides REST access to model railroad projects and purchases documents|3008|3.1.0|2026-12-04|
+|RIDS|**R**ailroad **I**nventory **D**ata **S**ervices provides REST access to railroad inventory documents|3000|3.2.9|2026-12-05|
+|RLDS|**R**ailroad **L**ayout **D**ata **S**ervices provides REST access to model railroad layout collections|3006|3.2.1|2026-12-05|
+|RODS|**R**ailroad **O**perations **D**ata **S**ervices provides REST access to railroad operations documents|3040|1.1.7|2026-12-05|
 |IoT Services|----------------------------------------------------------|
 |IPAS|**I**oT **P**ublish **A**udio **S**ervices is an Express aplication that publishes mqtt Txt2Voice messages to the MQTT Broker.|3014|1.0.0|2026-12-29|
 |IPLS|**I**oT **P**ublisher Turnout Panel **L**ight **S**ervices publishes light commands to a Turnout Panel Controller|3012|1.1.23|2026-10-21|
@@ -35,7 +35,7 @@ The three groups of docker components are: IoT Services, Data Services, Single P
 |ISRS|**I**oT **S**ubscriber **R**FID **S**ervices subscribes to RFID tags and pushes them via a web-socket to the RSRM component|3005|2.1.3|2026-10-21|
 |ISTS|**I**oT **S**ubscriber **T**urnout **S**ervices subscribes to turnout switch closures and pushes them via a web-socket to the MRLM component|3010|2.0.13|2026-10-29|
 |COTS|----------------------------------------------------------|
-|MongoDB|It is a document-oriented, operational database. MongoDB stores rich JSON-like documents that map naturally to the objects used in the other microservices.|27017|9.0.2|2026-09-28|
+|MongoDB|It is a document-oriented, operational database. MongoDB stores rich JSON-like documents that map naturally to the objects used in the other microservices.|27017|9.0.8|2026-12-04|
 |NGINX|It is an open-source web server known for its high performance, stability, and low resource consumption used as a reverse proxy.|8080|1.31.8|2026-10-21|
 |eclipse-mosquitto|It is is an open-source message broker that implements the MQTT protocol|1883|2.1.2|2026-04-15|
 
