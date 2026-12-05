@@ -5,7 +5,7 @@
 **R**ailroad **L**ayout **D**ata **S**ervices is an Express Mongoose aplication that connects to a MongoDB database containing layout collections and provide data services to the MRLM and ISMS components. This application uses port 3006.
 
 ## Version
-v3.2.0 2026-11-19
+v3.2.1 2026-12-05
 
 
 ## License
