@@ -1,7 +1,7 @@
 {
   "name": "rods",
-  "version": "1.1.6",
-  "description": "Railroad Inventory Data Services",
+  "version": "1.1.7",
+  "description": "Railroad Operations Data Services",
   "private": true,
   "author": "DJ Bristow <dave@bristow-family.org>",
   "license": "Apache-2.0",
@@ -13,6 +13,6 @@
     "cors": "2.8.6",
     "express": "5.3.0",
     "minimist": "1.2.8",
-    "mongoose": "9.11.4"
+    "mongoose": "^9.13.2"
   }
 }
