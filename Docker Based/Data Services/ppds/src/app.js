@@ -3,6 +3,7 @@
 const express = require("express");
 const bodyParser = require("body-parser");
 const cors = require("cors");
+const mongoose = require("mongoose");
 
 const app = express();
 app.use(bodyParser.json());
@@ -18,11 +19,11 @@ app.use(cors({
 }));
 
 const mongodb_conn_module = require("./mongodbConnModule");
-var db = mongodb_conn_module.connect();
 
 var MrCompany = require("../models/MrCompany");
 var Project = require("../models/Project");
 var Purchase = require("../models/Purchase");
+var ReplacementCost = require("../models/ReplacementCost");
 
 // The following CRUD functions handle data in the companies collection
 app.get("/mcolist", async (req, res) => {
@@ -161,4 +162,69 @@ app.delete("/pur/:id", async (req, res) => {
   res.send();
 });
 
-app.listen(process.env.PORT || 3007);
+// The replacement cost API accepts and returns MongoDB Extended JSON.
+const replacementCosts = express.Router();
+const EJSON = mongoose.mongo.BSON.EJSON;
+
+replacementCosts.param("id", (req, res, next, id) => {
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return res.status(400).send({ error: "Invalid replacement cost ID" });
+  }
+  next();
+});
+
+replacementCosts.get("/repcostlist", async (req, res) => {
+  const costs = await ReplacementCost.find({});
+  res.send(EJSON.serialize(costs.map(cost => cost.toObject())));
+});
+replacementCosts.get("/repcost/:id", async (req, res) => {
+  const cost = await ReplacementCost.findById(req.params.id);
+  if (!cost) return res.status(404).send({ error: "Replacement cost not found" });
+  res.send(EJSON.serialize(cost.toObject()));
+});
+function requireReplacementCostBody(req, res, next) {
+  if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+    return res.status(400).send({ error: "A replacement cost object is required" });
+  }
+  next();
+}
+replacementCosts.post("/add_repcost", requireReplacementCostBody, async (req, res) => {
+  const cost = await ReplacementCost.create(EJSON.deserialize(req.body));
+  res.status(201).send(EJSON.serialize(cost.toObject()));
+});
+replacementCosts.put("/update_repcost/:id", requireReplacementCostBody, async (req, res) => {
+  const data = EJSON.deserialize(req.body);
+  if (data._id != null && String(data._id).toLowerCase() !== req.params.id.toLowerCase()) {
+    return res.status(400).send({ error: "Body ID must match the replacement cost ID" });
+  }
+  const replacement = new ReplacementCost({ ...data, _id: req.params.id });
+  await replacement.validate();
+  const cost = await ReplacementCost.findOneAndReplace(
+    { _id: req.params.id },
+    replacement.toObject(),
+    { returnDocument: "after", runValidators: true }
+  );
+  if (!cost) return res.status(404).send({ error: "Replacement cost not found" });
+  res.send(EJSON.serialize(cost.toObject()));
+});
+replacementCosts.delete("/repcost/:id", async (req, res) => {
+  const result = await ReplacementCost.deleteOne({ _id: req.params.id });
+  if (!result.deletedCount) return res.status(404).send({ error: "Replacement cost not found" });
+  res.status(204).send();
+});
+replacementCosts.use((err, req, res, next) => {
+  if (err instanceof mongoose.Error.ValidationError ||
+      err instanceof mongoose.Error.CastError ||
+      err instanceof mongoose.mongo.BSON.BSONError) {
+    return res.status(400).send({ error: err.message });
+  }
+  next(err);
+});
+app.use(replacementCosts);
+
+if (require.main === module) {
+  mongodb_conn_module.connect();
+  app.listen(process.env.PORT || 3007);
+}
+
+module.exports = app;
