@@ -8,6 +8,7 @@ const path = require("path");
 const multer = require("multer");
 
 const app = express();
+app.set("trust proxy", 1); // one proxy hop (Nginx) in front of this service
 app.use(express.json({ limit: '50mb' })); // Increase JSON size limit for SVG uploads
 app.use(cors({
   origin: [
