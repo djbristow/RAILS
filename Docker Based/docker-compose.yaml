@@ -1,6 +1,7 @@
 # docker-compose.yaml
 # &copy; David Bristow, 2020-2026
-# VERSION 2.3S.0
+# VERSION 2.3S.1
+# DATE 2026-12-04
 # LICENSE
 # The code in this repository is licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -59,7 +60,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 200M
+          memory: 2g
         reservations:
           memory: 125M
     container_name: myMongo
