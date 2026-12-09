@@ -51,5 +51,25 @@ export default {
   },
   getPurByNumber (number) {
     return ApiPp().get('pur_number/' + number)
-  }, 
+  },
+  // Rolling Stock (via RIDS)
+  getRollingStockByRoadInfo (roadName, roadNumber) {
+    return ApiPp().get(`rids/road/${roadName}/${roadNumber}`)
+  },
+  // Replacement Costs
+  fetchReplacementCostList () {
+    return ApiPp().get('rclist')
+  },
+  addReplacementCost (params) {
+    return ApiPp().post('add_rc', params)
+  },
+  updateReplacementCost (params) {
+    return ApiPp().put('update_rc/' + params._id, params)
+  },
+  deleteReplacementCost (id) {
+    return ApiPp().delete('rc/' + id)
+  },
+  getReplacementCostById (id) {
+    return ApiPp().get('rc/' + id)
+  },
 }

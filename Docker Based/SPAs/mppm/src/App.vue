@@ -45,6 +45,7 @@ const mrName = ref(import.meta.env.DEV ? import.meta.env.VITE_MRNAME_DEV : "");
 const items = [
   { title: "Purchases", icon: "mdi-currency-usd", to: "/purchases" },
   { title: "Grouped Purchases", icon: "mdi-currency-usd", to: "/groupedpurchases"},
+  { title: "Replacement Costs", icon: "mdi-chart-line", to: "/replacementcosts"},
   { title: "Projects", icon: "mdi-notebook-outline", to: "/projects"},
   { title: "MR Companies", icon: "mdi-cog", to: "/mrcompanies" },
   { title: "Admin", icon: "mdi-format-list-checks", to: "/admin" },

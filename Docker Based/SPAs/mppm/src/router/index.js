@@ -5,6 +5,7 @@ import MrCompanies from "../views/MrCompanies.vue";
 import Projects from "../views/Projects.vue";
 import Purchases from "../views/Purchases.vue";
 import GroupedPurchases from "../views/GroupedPurchases.vue";
+import ReplacementCosts from "../views/ReplacementCosts.vue";
 
 const routes = [
   {
@@ -36,6 +37,11 @@ const routes = [
     path: "/GroupedPurchases",
     name: "GroupedPurchases",
     component: GroupedPurchases,
+  },
+  {
+    path: "/ReplacementCosts",
+    name: "ReplacementCosts",
+    component: ReplacementCosts,
   },
 ];
 const router = createRouter({ history: createWebHashHistory(), routes });
