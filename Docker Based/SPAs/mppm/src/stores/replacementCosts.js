@@ -20,17 +20,28 @@ export const useReplacementCostsStore = defineStore("replacementCosts", {
       const res = await PpService.fetchReplacementCostList();
       this.replacementCosts = res.data;
     },
+    async updateRecalculate(id, recalculate) {
+      const objectId = typeof id === "string" ? id : id?.$oid;
+      if (!objectId) throw new Error("Replacement cost ID is missing");
+      const res = await PpService.updateRecalculate(objectId, recalculate);
+      const cost = this.replacementCosts.find((rc) =>
+        (typeof rc._id === "string" ? rc._id : rc._id?.$oid) === objectId
+      );
+      if (cost) cost.valuation.recalculate = res.data.recalculate;
+    },
     async [ADD_REPLACEMENT_COST](newReplacementCost) {
       await PpService.addReplacementCost(newReplacementCost);
       let res = await PpService.getReplacementCostById(newReplacementCost._id);
       this.replacementCosts.unshift(res.data);
     },
-    async [UPDATE_REPLACEMENT_COST](replacementCost) {
-      await PpService.updateReplacementCost(replacementCost);
-      this.replacementCosts = this.replacementCosts.filter(
-        (rc) => rc._id !== replacementCost._id
+    async [UPDATE_REPLACEMENT_COST](id, changes) {
+      const objectId = typeof id === "string" ? id : id?.$oid;
+      if (!objectId) throw new Error("Replacement cost ID is missing");
+      const res = await PpService.updateReplacementCost(objectId, changes);
+      const index = this.replacementCosts.findIndex((rc) =>
+        (typeof rc._id === "string" ? rc._id : rc._id?.$oid) === objectId
       );
-      this.replacementCosts.unshift(replacementCost);
+      if (index !== -1) this.replacementCosts[index] = res.data;
     },
     async [DELETE_REPLACEMENT_COST](id) {
       await PpService.deleteReplacementCost(id);

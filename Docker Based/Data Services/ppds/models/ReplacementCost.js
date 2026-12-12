@@ -46,6 +46,7 @@ var valuation = new Schema({
     confidence: { type: String, required: true },
     method: { type: String, required: true },
     needsManualReview: { type: Boolean, required: true },
+    recalculate: { type: Boolean, required: true, default: false },
     rationale: { type: String, required: true },
     valuedAt: { type: Date, required: true }
 }, { _id: false, strict: false });
@@ -61,7 +62,7 @@ var valuation = new Schema({
     });
 });
 modifications.path('decoderModel').checkRequired = function (value) {
-    return value === null;
+    return value === null || typeof value === 'string';
 };
 
 var ReplacementCost = new Schema({
@@ -74,4 +75,4 @@ var ReplacementCost = new Schema({
     valuation: { type: valuation, required: true }
 }, { strict: false });
 
-module.exports = mongoose.model('ReplacementCost', ReplacementCost);
+module.exports = mongoose.model('ReplacementCost', ReplacementCost, 'replacementCosts');

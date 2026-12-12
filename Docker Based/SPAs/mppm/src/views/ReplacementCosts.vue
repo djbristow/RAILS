@@ -15,7 +15,7 @@
         ></v-text-field>
         <v-data-table
           :headers="headers"
-          :items="replacementCostsStore.replacementCosts"
+          :items="replacementCosts"
           :search="search"
           item-key="item._id"
           density="compact"
@@ -47,26 +47,8 @@
               View
             </v-btn>
           </template>
-          <template v-slot:item.purchaseId="{ item }">
-            <v-btn
-              size="small"
-              color="blue"
-              @click="showPurchaseId(item)"
-            >
-              {{ item.purchaseId }}
-            </v-btn>
-          </template>
           <template v-slot:item.repCost="{ item }">
             <span>{{ cnvtMoney(item.repCost) }}</span>
-          </template>
-          <template v-slot:item.rollingstockId="{ item }">
-            <v-btn
-              size="small"
-              color="blue"
-              @click="showRollingStock(item)"
-            >
-              {{ item.rollingstockName }}
-            </v-btn>
           </template>
           <template v-slot:item.valuation="{ item }">
             <v-btn
@@ -220,53 +202,7 @@
           </v-card>
         </v-dialog>
 
-        <v-dialog v-model="purchaseIdDialog" width="600">
-          <v-card v-if="selectedItem">
-            <v-card-title>Purchase ID</v-card-title>
-            <v-card-text>
-              <v-container>
-                <v-row>
-                  <v-col cols="12">
-                    <strong>Purchase ID:</strong> {{ selectedItem.purchaseId }}
-                  </v-col>
-                </v-row>
-              </v-container>
-            </v-card-text>
-            <v-card-actions>
-              <v-spacer></v-spacer>
-              <v-btn @click="purchaseIdDialog = false" color="primary">Close</v-btn>
-            </v-card-actions>
-          </v-card>
-        </v-dialog>
-
-        <v-dialog v-model="rollingstockDialog" width="600">
-          <v-card v-if="selectedItem">
-            <v-card-title>Rolling Stock</v-card-title>
-            <v-card-text>
-              <v-container>
-                <v-row>
-                  <v-col cols="6">
-                    <strong>Road Name:</strong> {{ selectedItem.context.roadName }}
-                  </v-col>
-                  <v-col cols="6">
-                    <strong>Road Number:</strong> {{ selectedItem.context.roadNumber }}
-                  </v-col>
-                </v-row>
-                <v-row>
-                  <v-col cols="6">
-                    <strong>Rolling Stock ID:</strong> {{ selectedItem.rollingstockId }}
-                  </v-col>
-                </v-row>
-              </v-container>
-            </v-card-text>
-            <v-card-actions>
-              <v-spacer></v-spacer>
-              <v-btn @click="rollingstockDialog = false" color="primary">Close</v-btn>
-            </v-card-actions>
-          </v-card>
-        </v-dialog>
-
-        <v-dialog v-model="valuationDialog" width="600">
+        <v-dialog v-model="valuationDialog" width="600" :persistent="savingRecalculate">
           <v-card v-if="selectedItem">
             <v-card-title>Valuation</v-card-title>
             <v-card-text>
@@ -298,11 +234,18 @@
                     <strong>Valued At:</strong> {{ formatDate(selectedItem.valuation.valuedAt) }}
                   </v-col>
                 </v-row>
+                <v-row>
+                  <v-col cols="6">
+                    <v-checkbox v-model="recalculate" label="Recalculate" :disabled="savingRecalculate"></v-checkbox>
+                  </v-col>
+                </v-row>
+                <v-alert v-if="recalculateError" type="error">{{ recalculateError }}</v-alert>
               </v-container>
             </v-card-text>
             <v-card-actions>
               <v-spacer></v-spacer>
-              <v-btn @click="valuationDialog = false" color="primary">Close</v-btn>
+              <v-btn @click="valuationDialog = false" color="primary" :disabled="savingRecalculate">Close</v-btn>
+              <v-btn @click="saveRecalculate" color="primary" :loading="savingRecalculate">Save</v-btn>
             </v-card-actions>
           </v-card>
         </v-dialog>
@@ -332,14 +275,16 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { computed, ref, onMounted } from "vue";
 import { useReplacementCostsStore } from "@/stores/replacementCosts";
-import moment from "moment";
+import { usePurchasesStore } from "@/stores/purchases";
+import { formatReplacementCostDate as formatDate } from "@/services/ReplacementCostDate";
 import DialogEditReplacementCost from "@/components/dialogs/DialogEditReplacementCost.vue";
 import DialogDeleteReplacementCost from "@/components/dialogs/DialogDeleteReplacementCost.vue";
 import DialogAddReplacementCost from "@/components/dialogs/DialogAddReplacementCost.vue";
 
 const replacementCostsStore = useReplacementCostsStore();
+const purchasesStore = usePurchasesStore();
 const editReplacementCostDialog = ref(false);
 const deleteReplacementCostDialog = ref(false);
 const addReplacementCostDialog = ref(false);
@@ -349,22 +294,41 @@ const selectedItem = ref(null);
 const breakdownDialog = ref(false);
 const contextDialog = ref(false);
 const modificationsDialog = ref(false);
-const purchaseIdDialog = ref(false);
-const rollingstockDialog = ref(false);
 const valuationDialog = ref(false);
+const recalculate = ref(false);
+const recalculateError = ref("");
+const savingRecalculate = ref(false);
 
 const headers = [
   { title: "Breakdown", key: "breakdown", sortable: false },
   { title: "Context", key: "context", sortable: false },
   { title: "Modifications", key: "modifications", sortable: false },
-  { title: "Purchase ID", key: "purchaseId" },
+  { title: "Purchase Number", key: "purchaseNumber" },
   { title: "Rep Cost", key: "repCost", align: 'end' },
-  { title: "Rolling Stock", key: "rollingstockId" },
+  { title: "Rolling Stock", key: "rollingStock" },
   { title: "Valuation", key: "valuation", sortable: false },
   { title: "Actions", key: "actions", sortable: false },
 ];
 
 const search = ref("");
+
+const replacementCosts = computed(() => {
+  const purchaseNumbers = new Map(
+    purchasesStore.purchases.map((purchase) => [purchase._id, purchase.num])
+  );
+  return replacementCostsStore.replacementCosts.map((cost) => {
+    const purchaseId = typeof cost.purchaseId === "string"
+      ? cost.purchaseId
+      : cost.purchaseId?.$oid;
+    return {
+      ...cost,
+      purchaseNumber: purchaseId ? (purchaseNumbers.get(purchaseId) ?? "Purchase not found") : "",
+      rollingStock: [cost.context?.roadName, cost.context?.roadNumber]
+        .filter((value) => value != null && value !== "")
+        .join(" "),
+    };
+  });
+});
 
 onMounted(async () => {
   await replacementCostsStore.GET_REPLACEMENT_COSTS();
@@ -377,14 +341,6 @@ const cnvtMoney = (money) => {
     currency: "USD",
   });
   return USDollar.format(money);
-};
-
-const formatDate = (unformatDate) => {
-  if (unformatDate === null || unformatDate === "") {
-    return "";
-  } else {
-    return moment.utc(unformatDate).format("YYYY-MM-DD");
-  }
 };
 
 const showBreakdown = (item) => {
@@ -402,19 +358,25 @@ const showModifications = (item) => {
   modificationsDialog.value = true;
 };
 
-const showPurchaseId = (item) => {
-  selectedItem.value = item;
-  purchaseIdDialog.value = true;
-};
-
-const showRollingStock = (item) => {
-  selectedItem.value = item;
-  rollingstockDialog.value = true;
-};
-
 const showValuation = (item) => {
   selectedItem.value = item;
+  recalculate.value = item.valuation.recalculate ?? false;
+  recalculateError.value = "";
   valuationDialog.value = true;
+};
+
+const saveRecalculate = async () => {
+  savingRecalculate.value = true;
+  recalculateError.value = "";
+  try {
+    await replacementCostsStore.updateRecalculate(selectedItem.value._id, recalculate.value);
+    valuationDialog.value = false;
+  } catch (error) {
+    recalculateError.value = "Unable to save the Recalculate flag.";
+    console.error("Error saving Recalculate flag:", error);
+  } finally {
+    savingRecalculate.value = false;
+  }
 };
 
 const addReplacementCost = () => {

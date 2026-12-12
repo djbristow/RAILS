@@ -10,6 +10,7 @@
               v-model="purchaseNumber" 
               label="Purchase Number" 
               required
+              @update:model-value="purchaseNumberEdited = true"
               @blur="lookupPurchase"
               hint="Enter the purchase number to look up"
             ></v-text-field>
@@ -104,7 +105,13 @@
                   <v-text-field v-model="context.project" label="Project"></v-text-field>
                 </v-col>
                 <v-col cols="6">
-                  <v-text-field v-model="context.purchaseDate" label="Purchase Date" type="date"></v-text-field>
+                  <v-text-field
+                    :model-value="dateInputValue(context.purchaseDate)"
+                    @update:model-value="context.purchaseDate = $event"
+                    :error-messages="dateError(context.purchaseDate)"
+                    label="Purchase Date"
+                    type="date"
+                  ></v-text-field>
                 </v-col>
               </v-row>
               <v-row>
@@ -169,7 +176,13 @@
               </v-row>
               <v-row>
                 <v-col cols="6">
-                  <v-text-field v-model="valuation.valuedAt" label="Valued At" type="date"></v-text-field>
+                  <v-text-field
+                    :model-value="dateInputValue(valuation.valuedAt)"
+                    @update:model-value="valuation.valuedAt = $event"
+                    :error-messages="dateError(valuation.valuedAt)"
+                    label="Valued At"
+                    type="date"
+                  ></v-text-field>
                 </v-col>
               </v-row>
             </template>
@@ -196,7 +209,10 @@
 <script setup>
 import { ref, watch } from "vue";
 import { useReplacementCostsStore } from "@/stores/replacementCosts";
+import { usePurchasesStore } from "@/stores/purchases";
 import PpService from "@/services/PpService";
+import { getReplacementCostChanges } from "@/services/ReplacementCostChanges";
+import { formatReplacementCostDate } from "@/services/ReplacementCostDate";
 
 const props = defineProps({
   replacementCost: Object,
@@ -204,9 +220,18 @@ const props = defineProps({
 
 const emit = defineEmits(["closeEditDialog"]);
 const replacementCostsStore = useReplacementCostsStore();
+const purchasesStore = usePurchasesStore();
+let originalReplacementCost = null;
+
+const dateInputValue = (value) => {
+  const formatted = formatReplacementCostDate(value);
+  return formatted === "Invalid date" ? "" : formatted;
+};
+const dateError = (value) => formatReplacementCostDate(value) === "Invalid date" ? "Invalid date" : "";
 
 // Lookup fields
 const purchaseNumber = ref("");
+const purchaseNumberEdited = ref(false);
 const purchaseId = ref("");
 const purchaseFound = ref(false);
 const purchaseError = ref("");
@@ -255,13 +280,24 @@ const valuation = ref({
   valuedAt: "",
 });
 
+const populatePurchaseNumber = () => {
+  const id = typeof purchaseId.value === "string"
+    ? purchaseId.value
+    : purchaseId.value?.$oid;
+  const purchase = id ? purchasesStore.GET_PURCHASE_BY_ID(id) : undefined;
+  purchaseNumber.value = purchase?.num ?? "";
+  purchaseFound.value = Boolean(purchase);
+};
+
 watch(
   () => props.replacementCost,
   (newVal) => {
     if (newVal) {
-      purchaseNumber.value = newVal.purchaseId;
+      originalReplacementCost = JSON.parse(JSON.stringify(newVal));
       purchaseId.value = newVal.purchaseId;
-      purchaseFound.value = true;
+      purchaseNumberEdited.value = false;
+      purchaseError.value = "";
+      populatePurchaseNumber();
       
       roadName.value = newVal.context?.roadName || "";
       roadNumber.value = newVal.context?.roadNumber || "";
@@ -278,7 +314,18 @@ watch(
   { immediate: true }
 );
 
+watch(
+  () => purchasesStore.purchases,
+  () => {
+    if (props.replacementCost && !purchaseNumberEdited.value) {
+      populatePurchaseNumber();
+    }
+  }
+);
+
 const lookupPurchase = async () => {
+  if (!purchaseNumberEdited.value) return;
+
   if (!purchaseNumber.value) {
     purchaseFound.value = false;
     purchaseError.value = "";
@@ -342,10 +389,13 @@ const updateReplacementCost = async () => {
   };
   
   try {
-    await replacementCostsStore.UPDATE_REPLACEMENT_COST(updated);
+    const changes = getReplacementCostChanges(originalReplacementCost, updated);
+    if (Object.keys(changes).length) {
+      await replacementCostsStore.UPDATE_REPLACEMENT_COST(updated._id, changes);
+    }
     emit("closeEditDialog");
   } catch (error) {
-    alert("Error updating replacement cost: " + error.message);
+    alert("Error updating replacement cost: " + (error.response?.data?.error || error.message));
     console.error("Update error:", error);
   }
 };

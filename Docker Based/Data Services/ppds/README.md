@@ -5,7 +5,7 @@
 **P**lans and **P**urchases **D**ata **S**ervices is an Express Mongoose aplication that connects to a MongoDB database containing inventory collections and provide data services to MPPM component. This application uses port 3007.
 
 ## Version
-v3.1.0 2026-12-04
+v3.2.0 2026-12-11
 
 
 ## License
@@ -27,6 +27,14 @@ v3.1.0 2026-12-04
 ## Component dependencies
 
 * MongoDB running on port 27017
+
+The replacement-cost valuation field `recalculate` is a saved boolean flag; it
+does not initiate recalculation. Records without the field default to `false`.
+Use `PUT /repcost/:id/recalculate` with `{"recalculate": true}` or `false` to
+update the flag without replacing the other fields.
+Use `PATCH /repcost/:id` with a JSON object of editable field paths (for example
+`{"context.manufacturer": "Example"}`) to update only those fields. Field values
+may use MongoDB Extended JSON.
 
 ## Run Setup
 

@@ -7,18 +7,20 @@
         <v-row>
           <v-col cols="4">
             <v-select
-              :items="items"
+              :items="exportItems"
               label="Collection"
               v-model="selectedExpt"
+              :disabled="exporting"
             ></v-select>
           </v-col>
           <v-col cols="6">
-            <v-btn @click="downloadFile"> Export </v-btn>
+            <v-btn @click="downloadFile" :loading="exporting"> Export </v-btn>
           </v-col>
         </v-row>
         <p v-if="exprtError" style="color: #ff0000">
-          An error has ocurred, select a collection.
+          {{ exprtError }}
         </p>
+        <p v-if="exportWarning" style="color: #b26a00">{{ exportWarning }}</p>
         <v-row>
           <v-col cols="4">
             <v-file-input
@@ -91,6 +93,8 @@ import { ref } from "vue";
 import { usePurchasesStore } from "@/stores/purchases";
 import { useProjectsStore } from "@/stores/projects";
 import { useMrcosStore } from "@/stores/mrcos";
+import { useReplacementCostsStore } from "@/stores/replacementCosts";
+import { prepareReplacementCostExport } from "@/services/ReplacementCostExport";
 import exportFromJSON from "export-from-json";
 import FileService from "../services/FileService";
 import PrintServices from "../services/PrintServices";
@@ -98,11 +102,15 @@ import PrintServices from "../services/PrintServices";
 const purchasesStore = usePurchasesStore();
 const projectsStore = useProjectsStore();
 const mrcosStore = useMrcosStore();
+const replacementCostsStore = useReplacementCostsStore();
 const items = ["Purchases", "Projects", "MR Companies"];
+const exportItems = [...items, "Replacement Costs"];
 const selectedExpt = ref(null);
 const selectedInpt = ref(null);
 const chosenFile = ref(null);
-const exprtError = ref(false);
+const exprtError = ref("");
+const exportWarning = ref("");
+const exporting = ref(false);
 const inptError = ref(false);
 const content = ref(null);
 const error = ref(null);
@@ -111,27 +119,52 @@ const printCollection = ref(null);
 const purSortBy = ref(null);
 const projSortBy = ref(null);
 const breakType = ref(null);
-const downloadFile = () => {
+const downloadFile = async () => {
   let data = null;
+  exprtError.value = "";
+  exportWarning.value = "";
   if (selectedExpt.value == null) {
-    exprtError.value = true;
+    exprtError.value = "An error has occurred, select a collection.";
   } else {
-    exprtError.value = false;
-    switch (selectedExpt.value) {
-      case "Purchases":
-        data = purchasesStore.purchases;
-        break;
-      case "Projects":
-        data = projectsStore.projects;
-        break;
-      case "MR Companies":
-        data = mrcosStore.mrcos;
-        break;
+    const collection = selectedExpt.value;
+    exporting.value = true;
+    try {
+      switch (collection) {
+        case "Purchases":
+          data = purchasesStore.purchases;
+          break;
+        case "Projects":
+          data = projectsStore.projects;
+          break;
+        case "MR Companies":
+          data = mrcosStore.mrcos;
+          break;
+        case "Replacement Costs": {
+          await Promise.all([
+            replacementCostsStore.GET_REPLACEMENT_COSTS(),
+            purchasesStore.GET_PURCHASES(),
+          ]);
+          const result = prepareReplacementCostExport(
+            replacementCostsStore.replacementCosts,
+            purchasesStore.purchases
+          );
+          data = result.data;
+          if (result.unmatchedPurchases) {
+            exportWarning.value = `${result.unmatchedPurchases} purchase reference(s) could not be matched to a purchase number.`;
+          }
+          break;
+        }
+      }
+      const fileName = collection;
+      const exportType = exportFromJSON.types.csv;
+      if (data) exportFromJSON({ data, fileName, exportType });
+      selectedExpt.value = null;
+    } catch (error) {
+      exprtError.value = "Unable to export the selected collection.";
+      console.error("Export error:", error);
+    } finally {
+      exporting.value = false;
     }
-    const fileName = selectedExpt.value;
-    const exportType = exportFromJSON.types.csv;
-    if (data) exportFromJSON({ data, fileName, exportType });
-    selectedExpt.value = null;
   }
 };
 const onFileChange = (e) => {

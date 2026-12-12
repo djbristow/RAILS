@@ -14,7 +14,7 @@ app.use(cors({
     "http://localhost",         // For Nginx proxy in production
     "http://127.0.0.1",         // For Nginx proxy in production
   ],
-  methods: ["GET", "POST", "PUT", "DELETE"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
@@ -182,12 +182,46 @@ replacementCosts.get("/repcost/:id", async (req, res) => {
   if (!cost) return res.status(404).send({ error: "Replacement cost not found" });
   res.send(EJSON.serialize(cost.toObject()));
 });
+replacementCosts.put("/repcost/:id/recalculate", async (req, res) => {
+  if (typeof req.body?.recalculate !== "boolean") {
+    return res.status(400).send({ error: "Recalculate must be a boolean" });
+  }
+  const result = await ReplacementCost.updateOne(
+    { _id: req.params.id },
+    { $set: { "valuation.recalculate": req.body.recalculate } },
+    { runValidators: true }
+  );
+  if (!result.matchedCount) return res.status(404).send({ error: "Replacement cost not found" });
+  res.send({ recalculate: req.body.recalculate });
+});
 function requireReplacementCostBody(req, res, next) {
   if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
     return res.status(400).send({ error: "A replacement cost object is required" });
   }
   next();
 }
+const replacementCostEditableFields = new Set([
+  "purchaseId", "rollingstockId", "repCost",
+  ...["breakdown", "context", "modifications", "valuation"].flatMap(section =>
+    Object.keys(ReplacementCost.schema.path(section).schema.paths)
+      .filter(field => !field.startsWith("_"))
+      .map(field => `${section}.${field}`)
+  ),
+]);
+replacementCosts.patch("/repcost/:id", requireReplacementCostBody, async (req, res) => {
+  const fields = Object.keys(req.body);
+  if (!fields.length || fields.some(field => !replacementCostEditableFields.has(field))) {
+    return res.status(400).send({ error: "Invalid replacement cost fields" });
+  }
+  const changes = EJSON.deserialize(req.body);
+  const cost = await ReplacementCost.findOneAndUpdate(
+    { _id: req.params.id },
+    { $set: changes },
+    { returnDocument: "after", runValidators: true }
+  );
+  if (!cost) return res.status(404).send({ error: "Replacement cost not found" });
+  res.send(EJSON.serialize(cost.toObject()));
+});
 replacementCosts.post("/add_repcost", requireReplacementCostBody, async (req, res) => {
   const cost = await ReplacementCost.create(EJSON.deserialize(req.body));
   res.status(201).send(EJSON.serialize(cost.toObject()));

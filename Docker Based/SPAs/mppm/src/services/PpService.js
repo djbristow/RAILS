@@ -58,13 +58,16 @@ export default {
   },
   // Replacement Costs
   fetchReplacementCostList () {
-    return ApiPp().get('rclist')
+    return ApiPp().get('repcostlist')
+  },
+  updateRecalculate (id, recalculate) {
+    return ApiPp().put('repcost/' + id + '/recalculate', { recalculate })
   },
   addReplacementCost (params) {
     return ApiPp().post('add_rc', params)
   },
-  updateReplacementCost (params) {
-    return ApiPp().put('update_rc/' + params._id, params)
+  updateReplacementCost (id, changes) {
+    return ApiPp().patch('repcost/' + id, changes)
   },
   deleteReplacementCost (id) {
     return ApiPp().delete('rc/' + id)

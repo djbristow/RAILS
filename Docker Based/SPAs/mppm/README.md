@@ -3,7 +3,7 @@
 David Bristow, 2019-2025
 
 ## Version
-v4.1.7 2026-10-29
+v4.3.0 2026-12-11
 
 
 **M**odel **P**roject and **P**urchase **M**anager is a MEVN application that provides a user with a web application to display, create and update information of the projects and purchased items. Additionally MPPM creates PDF reports of projects and purchases.
@@ -29,6 +29,13 @@ This web application uses port 8080 natively but mapped to 3008 in a docker cont
 ## Component dependencies
 
 * PPDS - Project and Purchase Data Services running on port 3007
+
+## Admin export
+
+The Replacement Costs CSV export includes the complete records, their object
+IDs, purchase numbers, and road names and numbers. Nested fields are encoded as
+separate CSV columns such as `valuation.recalculate`. Replacement Costs export
+is not an import format.
 
 ## Vue 3 + Vite
 
