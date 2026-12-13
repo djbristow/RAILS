@@ -93,6 +93,9 @@
                 </v-row>
                 <v-row>
                   <v-col cols="6">
+                    <strong>RFID Tag Add-On:</strong> {{ cnvtMoney(selectedItem.breakdown.rfidTagAddOn) }}
+                  </v-col>
+                  <v-col cols="6">
                     <strong>Wheel Add-On:</strong> {{ cnvtMoney(selectedItem.breakdown.wheelAddOn) }}
                   </v-col>
                 </v-row>
@@ -191,6 +194,14 @@
                 <v-row>
                   <v-col cols="6">
                     <strong>Metal Wheels:</strong> {{ selectedItem.modifications.metalWheels ? 'Yes' : 'No' }}
+                  </v-col>
+                </v-row>
+                <v-row>
+                  <v-col cols="6">
+                    <strong>RFID Tag:</strong> {{ selectedItem.modifications.rfidTag == null ? 'Not specified' : selectedItem.modifications.rfidTag ? 'Yes' : 'No' }}
+                  </v-col>
+                  <v-col cols="6">
+                    <strong>RFID Tag Type:</strong> {{ selectedItem.modifications.rfidTagType ?? 'Not specified' }}
                   </v-col>
                 </v-row>
               </v-container>

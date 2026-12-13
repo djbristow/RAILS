@@ -43,7 +43,23 @@ export function prepareReplacementCostExport(costs, purchases) {
     };
     const row = {};
     flattenFields(record, "", row);
+    for (const field of ["breakdown.rfidTagAddOn", "modifications.rfidTag", "modifications.rfidTagType"]) {
+      if (!Object.hasOwn(row, field)) row[field] = "";
+    }
     return row;
   });
-  return { data, unmatchedPurchases };
+  const columns = [...new Set(data.flatMap((row) => Object.keys(row)))];
+  const groups = ["breakdown.", "modifications."];
+  const fields = [];
+  const addedGroups = new Set();
+  for (const column of columns) {
+    const group = groups.find((prefix) => column.startsWith(prefix));
+    if (!group) {
+      fields.push(column);
+    } else if (!addedGroups.has(group)) {
+      fields.push(...columns.filter((field) => field.startsWith(group)));
+      addedGroups.add(group);
+    }
+  }
+  return { data, fields, unmatchedPurchases };
 }

@@ -15,6 +15,7 @@ var breakdown = new Schema({
     couplerAddOn: integer,
     dccDecoderAddOn: integer,
     dccLaborAddOn: integer,
+    rfidTagAddOn: integer,
     wheelAddOn: integer
 }, { _id: false, strict: false });
 
@@ -38,7 +39,9 @@ var modifications = new Schema({
     dccMode: { type: String, required: true },
     decoderModel: { type: Schema.Types.Mixed, required: true },
     kadeeCouplers: { type: Boolean, required: true },
-    metalWheels: { type: Boolean, required: true }
+    metalWheels: { type: Boolean, required: true },
+    rfidTag: { type: Boolean },
+    rfidTagType: { type: String, enum: ['DISC', 'GLASS'] }
 }, { _id: false, strict: false });
 
 var valuation = new Schema({

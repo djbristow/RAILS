@@ -66,6 +66,9 @@
               </v-row>
               <v-row>
                 <v-col cols="6">
+                  <v-text-field v-model.number="breakdown.rfidTagAddOn" label="RFID Tag Add-On" type="number"></v-text-field>
+                </v-col>
+                <v-col cols="6">
                   <v-text-field v-model.number="breakdown.wheelAddOn" label="Wheel Add-On" type="number" required></v-text-field>
                 </v-col>
               </v-row>
@@ -138,6 +141,14 @@
                 </v-col>
                 <v-col cols="3">
                   <v-checkbox v-model="modifications.metalWheels" label="Metal Wheels"></v-checkbox>
+                </v-col>
+              </v-row>
+              <v-row>
+                <v-col cols="6">
+                  <v-checkbox v-model="modifications.rfidTag" label="RFID Tag"></v-checkbox>
+                </v-col>
+                <v-col cols="6">
+                  <v-select v-model="modifications.rfidTagType" :items="['DISC', 'GLASS']" label="RFID Tag Type" clearable></v-select>
                 </v-col>
               </v-row>
             </template>
@@ -221,6 +232,7 @@ const breakdown = ref({
   couplerAddOn: 0,
   dccDecoderAddOn: 0,
   dccLaborAddOn: 0,
+  rfidTagAddOn: 0,
   wheelAddOn: 0,
 });
 const context = ref({
@@ -243,6 +255,7 @@ const modifications = ref({
   decoderModel: "",
   kadeeCouplers: false,
   metalWheels: false,
+  rfidTag: false,
 });
 const valuation = ref({
   agentVersion: "",

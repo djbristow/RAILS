@@ -121,6 +121,7 @@ const projSortBy = ref(null);
 const breakType = ref(null);
 const downloadFile = async () => {
   let data = null;
+  let fields;
   exprtError.value = "";
   exportWarning.value = "";
   if (selectedExpt.value == null) {
@@ -149,6 +150,7 @@ const downloadFile = async () => {
             purchasesStore.purchases
           );
           data = result.data;
+          fields = result.fields;
           if (result.unmatchedPurchases) {
             exportWarning.value = `${result.unmatchedPurchases} purchase reference(s) could not be matched to a purchase number.`;
           }
@@ -157,7 +159,7 @@ const downloadFile = async () => {
       }
       const fileName = collection;
       const exportType = exportFromJSON.types.csv;
-      if (data) exportFromJSON({ data, fileName, exportType });
+      if (data) exportFromJSON({ data, fields, fileName, exportType });
       selectedExpt.value = null;
     } catch (error) {
       exprtError.value = "Unable to export the selected collection.";
