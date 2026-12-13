@@ -1,0 +1,10 @@
+{
+  "kadee_coupler": 3.00,
+  "metal_wheel_per_axle": 1.25,
+  "dcc_non_sound_decoder": 35.00,
+  "dcc_non_sound_labor": 35.00,
+  "dcc_sound_decoder_speaker": 135.00,
+  "dcc_sound_labor": 75.00,
+  "rfid_disc": 0.80,
+  "rfid_glass": 2.50
+}
