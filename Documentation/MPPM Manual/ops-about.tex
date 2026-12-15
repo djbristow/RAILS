@@ -1,0 +1,42 @@
+\newcommand{\hamburger}{%
+  \vbox{%
+    \hrule width 1em height 1pt\smallskip
+    \hrule width 1em height 1pt\smallskip
+    \hrule width 1em height 1pt}%
+}
+\chapter{MPPM Operations}
+\gls{mppm} simplifies cataloging projects, purchases, replacement costs.
+
+\section{About Page}
+
+The initial page when the application is opened in a web browser provides:
+\begin{itemize}
+    \item A version number of the application;
+    \item A concise overview of the application's purpose and technology stack;
+    \item The current database statistics indicating:
+    \begin{itemize}
+        \item The number of model railroad companies; and
+        \item The number of purchases; and
+        \item The number of projects
+    \end{itemize}
+\end{itemize}
+Figure \ref{fig:about1} shows the "About" page of the \gls{rails} \gls{mppm} application.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/about.png}
+    \caption{About Page}
+    \label{fig:about1}
+\end{figure}
+
+The hamburger menu icon \hamburger, to the left of "RAILS" represents a hidden navigation menu that can be toggled open and closed. 
+When the icon is clicked or tapped on the menu for navigation to different pages of this application is revealed. This menu  
+contains the links: "Purchases," "Grouped Purchases," "Replacement Costs," "Projects," "MR Companies," "Admin," and "About" (this page). 
+Figure \ref{fig:about2} shows the "About" page with the navigation menu opened.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/about-hamburger.png}
+    \caption{Sidemenu}
+    \label{fig:about2}
+\end{figure}

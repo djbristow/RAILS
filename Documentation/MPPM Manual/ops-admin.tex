@@ -1,0 +1,75 @@
+\section{Admin}
+\label{sec:admin}
+
+The \textbf{Admin} view in the Model Project \& Purchase Manager (MPPM) provides administrative tools for backing up or exporting data, importing records from external files, and generating formatted reports. Selecting \textbf{Admin} from the left navigation menu opens three workflow rows: data export at the top, file import in the middle, and report generation with printing at the bottom.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/admin.png}
+    \caption{Admin main view showing export, import, and report controls.}
+    \label{fig:admin-main}
+\end{figure}
+
+\subsection{Exporting Data}
+\label{subsec:admin-export}
+
+To export a collection from the database, select the target dataset from the top \textbf{Collection} dropdown menu and click \textbf{Export}. Available export collections include:
+
+\begin{itemize}
+    \item \textbf{Purchases}
+    \item \textbf{Projects}
+    \item \textbf{MR Companies}
+    \item \textbf{Replacement Costs}
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/admin-export.png}
+    \caption{Selecting a collection from the Export dropdown.}
+    \label{fig:admin-export}
+\end{figure}
+
+\subsection{Importing Data}
+\label{subsec:admin-import}
+
+To load records from a file (such as a \texttt{.csv} file) into the system, click the paperclip / \textbf{File input} control to browse your computer and choose the source file, pick the destination collection from the middle \textbf{Collection} dropdown (\textbf{Purchases}, \textbf{Projects}, or \textbf{MR Companies}), and click \textbf{Import}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/admin-import-file.png}
+    \caption{Browsing for an import file using the file picker.}
+    \label{fig:admin-import-file}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/admin-import-collection.png}
+    \caption{Selecting the target collection for an import operation.}
+    \label{fig:admin-import-collection}
+\end{figure}
+
+\subsection{Reports}
+\label{subsec:admin-report}
+
+The bottom row configures and prints formatted reports. Choose a \textbf{Report} source (\textbf{Purchases}, \textbf{Projects}, or \textbf{MR Companies}), select a sort order from \textbf{Sorted By} (\textbf{Date}, \textbf{Project}, \textbf{Manufacturer}, or \textbf{Store}), choose a layout or page break mode from \textbf{Break} (\textbf{Continuous}, \textbf{Table}, or \textbf{Page}), and click \textbf{Print}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/admin-rpt-collection.png}
+    \caption{Selecting a report type from the Report dropdown.}
+    \label{fig:admin-rpt-collection}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/admin-rpt-sort.png}
+    \caption{Choosing a sort field from the Sorted By dropdown.}
+    \label{fig:admin-rpt-sort}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/admin-rpt-break.png}
+    \caption{Choosing a break option from the Break dropdown before printing.}
+    \label{fig:admin-rpt-break}
+\end{figure}

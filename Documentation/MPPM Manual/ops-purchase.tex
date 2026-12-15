@@ -1,0 +1,75 @@
+\section{Purchases}
+\label{sec:purchases}
+
+The \textbf{Purchases} view in the Model Project \& Purchase Manager (MPPM) allows you to track, search, and maintain individual model railroad acquisitions. Selecting \textbf{Purchases} from the left navigation menu opens the \textit{Model Railroad Purchases} table, which displays each recorded item's \textbf{Number}, \textbf{Date}, \textbf{Store}, \textbf{Manufacturer}, \textbf{Description}, and \textbf{Unit Cost}, along with row-level edit and delete controls.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/purchases.png}
+    \caption{Model Railroad Purchases main list view.}
+    \label{fig:purchases-main}
+\end{figure}
+
+At the bottom of the table, pagination controls let you navigate across pages (first, previous, next, and last page) and adjust how many records appear at once using the \textbf{Items per page} selector (options include \texttt{10}, \texttt{25}, \texttt{50}, \texttt{100}, or \texttt{All}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/purchases-items.png}
+    \caption{Selecting the number of items displayed per page.}
+    \label{fig:purchases-items}
+\end{figure}
+
+To filter the table, enter a keyword into the \textbf{Search} bar directly above the column headers. The list updates dynamically to display matching records—such as filtering by a specific manufacturer like ``walthers''—and updates the item count in the pagination footer accordingly.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/purchases-search.png}
+    \caption{Filtering purchases using the search bar.}
+    \label{fig:purchases-search}
+\end{figure}
+
+\subsection{Adding a New Purchase}
+\label{subsec:purchases-new}
+
+To record a new acquisition, click the \textbf{Add Purchase} button above the search bar to open the \textit{New MR Purchase} dialog. Enter the transaction details across the available fields:
+
+\begin{itemize}
+    \item \textbf{Number}, \textbf{Date}, and \textbf{Store}: Reference identifier, purchase date, and vendor name.
+    \item \textbf{Item} and \textbf{Description}: Catalog/part number and a summary of the item purchased.
+    \item \textbf{Manufacturer}, \textbf{Unit Cost}, and \textbf{Qty}: Brand name, single-item price, and quantity bought.
+    \item \textbf{Project}, \textbf{Road Name}, and \textbf{Road Numbers}: Associated layout project, railroad livery, and reporting marks.
+    \item \textbf{Notes}: Any supplemental remarks or build details.
+\end{itemize}
+
+Click \textbf{Save} to add the record to the database, or \textbf{Cancel} to close the dialog without saving.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/purchases-new.png}
+    \caption{New MR Purchase entry dialog.}
+    \label{fig:purchases-new}
+\end{figure}
+
+\subsection{Editing a Purchase}
+\label{subsec:purchases-edit}
+
+To modify an existing entry, click the blue pencil icon in the \textbf{Actions} column for that row. This opens the \textit{Update MR Purchase} dialog pre-populated with the record's current values, including \textbf{Number}, \textbf{Date}, \textbf{Store}, \textbf{Item}, \textbf{Description}, \textbf{Manufacturer}, \textbf{Unit Cost}, \textbf{Qty}, \textbf{Project}, \textbf{Road Name}, \textbf{Road Numbers}, and \textbf{Notes}. Update any fields as needed and click \textbf{Save} to commit your changes, or click \textbf{Cancel} to discard them.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/purchases-edit.png}
+    \caption{Update MR Purchase dialog.}
+    \label{fig:purchases-edit}
+\end{figure}
+
+\subsection{Deleting a Purchase}
+\label{subsec:purchases-delete}
+
+To remove a record from the system, click the red trash can icon in the \textbf{Actions} column on the right side of the row. A \textit{Delete MR Purchase?} confirmation prompt appears displaying the purchase number and description (for example, \textit{``Are you sure you want to delete 10 GP30 Undecorated?''}). Click \textbf{Yes} to permanently delete the entry, or click \textbf{No} to cancel and keep the record.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/purchases-delete.png}
+    \caption{Delete MR Purchase confirmation dialog.}
+    \label{fig:purchases-delete}
+\end{figure}

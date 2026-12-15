@@ -1,0 +1,52 @@
+\chapter{Replacement Costs Python Application}\label{app-python}
+
+The Python application replacementCost.py estimates replacement costs for HO scale rollingstock. It reads
+the collections rollingstocks and purchases from MongoDB and writes results to the collection replacementCosts.
+For each rolling stock item, the script: \\
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=2.5em, itemsep=0.5\baselineskip]
+  \item Finds an existing valuation by road name and number or rolling stock ID. It reuses the valuation unless \texttt{valuation.recalculate} is true or \texttt{valuation.confidence} is \texttt{LOW}.
+
+  \item Matches a purchase by road number or description. Existing nonempty \texttt{modifications} are preserved and used for the Gemini request and add-on calculations. Missing modification fields are detected from rolling stock and purchase information for that run. Existing values are not overwritten; missing RFID fields are added when the valuation is refreshed. If modifications are missing or empty, detected values are saved.
+
+  \item Uses an existing nonempty \texttt{context} object for the Gemini request without replacing it. If context is missing or empty, it builds context from the rolling stock and matching purchase.
+
+  \item Asks Gemini for a base replacement value, adds fixed charges for applicable couplers, wheels, DCC upgrades, and RFID tags, and records the total, breakdown, confidence, rationale, and review status.
+\end{enumerate}
+
+If the Gemini request fails, the script records a low-confidence fallback
+estimate using the purchase unit cost, an existing base value, or \$25. Such
+valuations are eligible for recalculation on the next run. Items without a
+purchase match, with more than four axles, or with sound DCC are also marked
+for manual review. \\
+
+The script creates a unique index on \texttt{replacementCosts.rollingstockId} and an
+index on the context road name and number. It sends item context and
+modifications to the Gemini API and writes valuation updates to MongoDB.
+
+\section{Preparation}
+It is assumed you are have installed and are running \gls{rails} and have data in at least \gls{mrim}, specifically rollingstock.
+Retreive the three files from the \href{https://github.com/djbristow/RAILS/tree/master/Utilities/Replacement%20Costs}{GitHub repository}:
+\begin{itemize}
+    \item \textbf{addon\_rates.json} The values of the upgrades in this file may be changed, these charges are in US dollars. 
+    \texttt{kadee\_coupler} is per car pair, \texttt{metal\_wheel\_per\_axle} is
+    multiplied by the number of axles, and the DCC entries are decoder and labor charges per item. \texttt{rfid\_disc} and \texttt{rfid\_glass} are per-tag charges. All eight
+    values are required and must be finite, non-negative JSON numbers. Rates are loaded when the script starts; restart it after editing.
+    Changing rates does not recalculate existing valuations unless they are already eligible for recalculation.
+    \item \textbf{replacementCost.sh} This file when executed installs the required Python packages and exports the environment variables used by the Python application. 
+    Initially this file must be edited to provide your Gemini \gls{api} key.
+    \item \textbf{replacementCost.py} is the Python application.
+\end{itemize}
+
+\section{Execution}
+Open a terminal in the directory the three files have been placed. Ensure your Gemini \gls{api} has been enetered into the \texttt{replacementCost.sh} and make sure the file is executable. Setup the environment using the following commands:
+    \begin{verbatim}    
+    python3 -m venv ./
+    source ./bin/activate
+    ./replacementCost.sh
+    \end{verbatim}
+Now that the envirnment has teh apprpriate variables installed you can run the Python application as follows:
+    \begin{verbatim}    
+    python replacementCost.py
+    \end{verbatim}
+When run directly, the script waits for the configured delay after each attempted valuation and disables Google Search grounding. As long as you keep the terminal open you can make changes by editing values (see Subsection~\ref{subsec:rc-edit} ) and the running the python command above.

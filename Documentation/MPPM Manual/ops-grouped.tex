@@ -1,0 +1,43 @@
+\section{Grouped Purchases}
+\label{sec:grouped-purchases}
+
+The \textbf{Grouped Purchases} view in the Model Project \& Purchase Manager (MPPM) organizes your purchase records into collapsible categories so you can review spending and components by common attributes. Selecting \textbf{Grouped Purchases} from the left navigation menu opens the \textit{Model Railroad Purchases} grouped table, which displays each category header along with the count of matching records in parentheses (an unlabelled group at the top collects purchases without an assigned value) and standard pagination controls at the bottom.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/grouped.png}
+    \caption{Grouped Purchases view displaying collapsed category headers.}
+    \label{fig:grouped-main}
+\end{figure}
+
+\subsection{Changing the Grouping Criterion}
+\label{subsec:grouped-by}
+
+Use the \textbf{Grouped By} dropdown menu at the top of the table to choose how records are organized. Available grouping options include:
+
+\begin{itemize}
+    \item \textbf{Project}: Groups acquisitions by the layout project or build task they belong to.
+    \item \textbf{Store}: Groups acquisitions by the retailer or vendor where they were bought.
+    \item \textbf{Manufacturer}: Groups acquisitions by the brand or producer of the item.
+\end{itemize}
+
+Selecting an option immediately recalculates the category rows and updates the total group count in the pagination footer.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/grouped-by.png}
+    \caption{Selecting a grouping criterion from the Grouped By dropdown.}
+    \label{fig:grouped-by}
+\end{figure}
+
+\subsection{Expanding and Collapsing Groups}
+\label{subsec:grouped-twisty}
+
+Each group row features an expandable arrow (twisty) icon on the left side of the \textbf{Group} column. Click a collapsed row's right-pointing arrow (\texttt{>}) to expand the category and reveal the individual purchases inside it, displaying each item's \textbf{Number}, \textbf{Date}, \textbf{Store}, \textbf{Manufacturer}, \textbf{Description}, \textbf{Unit Cost}, and \textbf{Qty}. Click the downward-pointing arrow (\texttt{v}) on an expanded group to collapse its items back into the summary header.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{./images/grouped-twisty.png}
+    \caption{Expanding a group row to inspect individual purchase entries.}
+    \label{fig:grouped-twisty}
+\end{figure}

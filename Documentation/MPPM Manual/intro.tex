@@ -1,0 +1,42 @@
+\chapter{Model Project and Purchase Manager}
+\section{Introduction}
+\gls{rails} is a software model and implementation of an automated system to assist the model railroader achieve realism in the operation of a model railroad.
+The \gls{rails} system design describes the system's architecture, components, and interfaces and can be found at \href{https://github.com/djbristow/RAILS/blob/master/Documentation/rails-system.pdf}{RAILS System Design and implementation}.
+There are five user interface \glspl{spa} that provide different aspects of \gls{rails} they are:
+\begin{itemize}
+  \item \gls{rsrm} provides a user with a web application to show, when an RFID tag is read, the road name and number of the rolling stock associated with that tag;
+  \item \gls{mrim} allows the user to manage lists of items found in model railroads, such as: rolling stock, DCC decoders, images and structures;
+  \item \gls{mppm} the focus of this manual, allows the user to enter information about their projects and purchases;
+  \item \gls{mrlm} allows the user to enter information about their layout and control elements of it; and
+  \item \gls{mrom} allows a user to manage operations of a model railroad.
+\end{itemize}
+\section{Components}
+The implementation of \gls{mppm} consists of the following microservices components:
+\begin{itemize}
+    \item \gls{ppds} provides \gls{rest} access to model projects and purchases;
+    \item \gls{rids} provides \gls{rest} access to railroad inventory collections including \gls{rs};
+    \item MongoDB a NoSQL database program that stores data records as documents which are gathered in collections. A database stores one or more collections of documents;
+    \item \gls{mr} Data is the document repository, used by MongoDB, to store complete collections of items such as \gls{rs}, industries (producers and consumers), track elements, 
+turnouts, projects, purchases, etc. in support of \gls{rails}; and
+    \item \gls{mppm} is the \gls{spa}.
+\end{itemize}
+\begin{figure}[H]
+	\centering
+		\includegraphics[width=0.25\textwidth]{./images/mppm-design.png}
+	\caption{Microservices Components}
+	\label{fig:mppm-ms-components}
+\end{figure}
+\section{System Components}
+Three system components that make up this subsystem:
+\begin{itemize}
+    \item Network is a \gls{tcpip} communication medium that connects the client (one or more) to the host running the \gls{mrim} docker containers;
+    \item Server is a computer that runs \gls{mrim} microservices components; and
+    \item Client\footnote{A web browser may be used on the Server and client machine is omitted} is a computer that runs a web browser to display the \gls{mrim} \gls{spa}.
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+		\includegraphics[width=\textwidth]{../Images/rails-system.png}
+	\caption{System Components}
+	\label{fig:mppm-system-components}
+\end{figure}
