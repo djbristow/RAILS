@@ -16,93 +16,67 @@ MongoDB stores data in a flexible, semi-structured document format, using \gls{j
 \section{Document Collections}
 MongoDB stores data in a flexible, semi-structured document format, using \gls{json}. \gls{rails} organizes the data in three\footnote{The current design has only three but as additional functionality is added additional groups may be added} groupings, which correspond to the three data microservices; \gls{rids}, \gls{ppds} and \gls{rlds}.
 \input{../Common/railroadInventory}
-\subsection{Railroad Projects and Purchases}
-\subsubsection{mrcompanies}
-\begin{table}[H]
-    \begin{tabular}{|L{3cm}|L{1.7cm}|L{8.8cm}|L{1.3cm}|}
-    \hline
-        \textbf{Field} & \textbf{Type} & \textbf{Description} & \textbf{Req'd} \\ \hline
-	name & String &  & Yes \\ \hline
-	type & String &  & Yes \\ \hline
-	website & String &  & No \\ \hline
-	email & String &  & No \\ \hline
-	phone & String &  & No \\ \hline
-	address & String &  & No \\ \hline
-	notes & String &  & No \\ \hline
-    \end{tabular}
-    \caption{\label{mrcompany-table}MrCompanies Collection Fields Table}
-    \end{table}
-\subsubsection{projects}
-\begin{table}[H]
-    \begin{tabular}{|L{3cm}|L{1.7cm}|L{8.8cm}|L{1.3cm}|}
-    \hline
-        \textbf{Field} & \textbf{Type} & \textbf{Description} & \textbf{Req'd} \\ \hline
-	title & String &  & Yes \\ \hline
-	type & String &  & Yes \\ \hline
-	description & String &  & No \\ \hline
-	startdate & Date &  & No \\ \hline
-	enddate & Date &  & No \\ \hline
-	roadname & String &  & No \\ \hline
-	roadnumbers & String &  & No \\ \hline
-	notes & String &  & No \\ \hline
-    \end{tabular}
-    \caption{\label{project-table}Projects Collection Fields Table}
-    \end{table}
-\subsubsection{purchases}
-\begin{table}[H]
-    \begin{tabular}{|L{3cm}|L{1.7cm}|L{8.8cm}|L{1.3cm}|}
-    \hline
-        \textbf{Field} & \textbf{Type} & \textbf{Description} & \textbf{Req'd} \\ \hline
-	num & String &  & No \\ \hline
-	date & String &  & No \\ \hline
-	store & String &  & Yes \\ \hline
-	item & String &  & No \\ \hline
-	desciption & String &  & Yes \\ \hline
-	manufacturer & String &  & No \\ \hline
-	unitcost & Number &  & No \\ \hline
-	qty & Number &  & No \\ \hline
-	project & String &  & No \\ \hline
-	roadname & String &  & No \\ \hline
-	roadnumbers & String &  & No \\ \hline
-	notes & String &  & No \\ \hline
-    \end{tabular}
-    \caption{\label{purchase-table}Purchases Collection Fields Table}
-    \end{table}
+\input{../Common/projectsPurchases}
+
 \subsection{Railroad Layout}
 \subsubsection{micros}
-\begin{table}[H]
-    \begin{tabular}{|L{3cm}|L{1.7cm}|L{8.8cm}|L{1.3cm}|}
-    \hline
-        \textbf{Field} & \textbf{Type} & \textbf{Description} & \textbf{Req'd} \\ \hline
+
+\begin{longtblr}[
+  caption = {Micros},
+  label = {tbl:micros},
+]{
+  colspec = {Q[l, 0.18\textwidth] Q[l, 0.11\textwidth] Q[l, 0.59\textwidth] c},
+  rowhead = 1,
+  rows = {font=\small},
+}
+\hline
+ \textbf{Field} & \textbf{Type} & \textbf{Description} & \textbf{Req'd} \\
+\hline
+\hline
 	microID & String &  & Yes \\ \hline
 	microIP & String &  & Yes \\ \hline
 	et & String &  & No \\ \hline
 	purpose & String &  & No \\ \hline
 	status & String &  & No \\ \hline
 	sensorLoc & String &  & No \\ \hline
-    \end{tabular}
-    \caption{\label{micro-table}Micros Collection Fields Table}
-    \end{table}
+\hline
+\end{longtblr}
+
 
 \subsubsection{tplights}
-\begin{table}[H]
-    \begin{tabular}{|L{3cm}|L{1.7cm}|L{8.8cm}|L{1.3cm}|}
-    \hline
-        \textbf{Field} & \textbf{Type} & \textbf{Description} & \textbf{Req'd} \\ \hline
+\begin{longtblr}[
+  caption = {TPLights},
+  label = {tbl:tplights},
+]{
+  colspec = {Q[l, 0.18\textwidth] Q[l, 0.11\textwidth] Q[l, 0.59\textwidth] c},
+  rowhead = 1,
+  rows = {font=\small},
+}
+\hline
+ \textbf{Field} & \textbf{Type} & \textbf{Description} & \textbf{Req'd} \\
+\hline
+\hline
 	id & String &  & Yes \\ \hline
 	tplNum & String &  & Yes \\ \hline
 	controller & String &  & Yes \\ \hline
 	panelName & String &  & No \\ \hline
 	panelNum & String &  & No \\ \hline
-    \end{tabular}
-    \caption{\label{tplight-table}TPLights Collection Fields Table}
-    \end{table}
+\hline
+\end{longtblr}
 
 \subsubsection{turnouts}
-\begin{table}[H]
-    \begin{tabular}{|L{3cm}|L{1.7cm}|L{8.8cm}|L{1.3cm}|}
-    \hline
-        \textbf{Field} & \textbf{Type} & \textbf{Description} & \textbf{Req'd} \\ \hline
+\begin{longtblr}[
+  caption = {Turnouts},
+  label = {tbl:turnouts},
+]{
+  colspec = {Q[l, 0.18\textwidth] Q[l, 0.11\textwidth] Q[l, 0.59\textwidth] c},
+  rowhead = 1,
+  rows = {font=\small},
+}
+\hline
+ \textbf{Field} & \textbf{Type} & \textbf{Description} & \textbf{Req'd} \\
+\hline
+\hline
 	toID & String &  & Yes \\ \hline	
 	toNum & String &  & Yes \\ \hline	
 	controller & String &  & Yes \\ \hline	
@@ -112,9 +86,8 @@ MongoDB stores data in a flexible, semi-structured document format, using \gls{j
 	notes & String &  & No \\ \hline	
 	lastUpdate & String &  & No \\ \hline	
 	toLoc & String &  & No \\ \hline
-    \end{tabular}
-    \caption{\label{turnout-table}Turnouts Collection Fields Table}
-    \end{table}
+\hline
+\end{longtblr}
 
 
 
