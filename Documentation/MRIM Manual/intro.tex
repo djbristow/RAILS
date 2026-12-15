@@ -2,32 +2,13 @@
 \section{Introduction}
 \gls{rails} is a software model and implementation of an automated system to assist the model railroader achieve realism in the operation of a model railroad.
 The \gls{rails} system design describes the system's architecture, components, and interfaces and can be found at \href{https://github.com/djbristow/RAILS/blob/master/Documentation/rails-system.pdf}{RAILS System Design and implementation}.
-There are four user interface \glspl{spa} that provide different aspects of \gls{rails} they are:
+There are five user interface \glspl{spa} that provide different aspects of \gls{rails} they are:
 \begin{itemize}
-  \item \gls{rsrm} provides a user with a web application to show, when an RFID tag is read, the road name and number of the rolling stock associated with that tag.
-  \item \gls{mrim} the focus of this manual, allows the user to create, update and delete model railroad assets, such as:
-    \begin{itemize}
-		\item manage lists of items found in model railroads:
-        \begin{itemize}
- 		    \item Rolling Stock
- 		    \item DCC decoders
- 		    \item AAR Codes
- 		    \item Images
- 		    \item Companies
- 		    \item Structures
-	    \end{itemize}
-		\item creates PDF reports; and
-        \begin{itemize}
- 		    \item AAR Codes
- 		    \item Companies
- 		    \item Images
- 		    \item RFID
- 		    \item Rolling Stock sortable by Road Name and Road Number or AAR Code or Status
-	    \end{itemize}
-		\item exports and imports inventories in CSV files.
-	\end{itemize}
-  \item \gls{mppm} allows the user to enter information about their projects and purchases; and
-  \item \gls{mrlm} allows the user to enter information about their layout and control elements of it.
+  \item \gls{rsrm} provides a user with a web application to show, when an RFID tag is read, the road name and number of the rolling stock associated with that tag;
+  \item \gls{mrim} the focus of this manual, allows the user to manage lists of items found in model railroads, such as: rolling stock, DCC decoders, images and structures;
+  \item \gls{mppm} allows the user to enter information about their projects and purchases;
+  \item \gls{mrlm} allows the user to enter information about their layout and control elements of it; and
+  \item \gls{mrom} allows a user to manage operations of a model railroad.
 \end{itemize}
 \section{Components}
 The implementation of \gls{mrim} consists of the following microservices components:
@@ -56,7 +37,7 @@ Three system components that make up this subsystem:
 
 \begin{figure}[H]
 	\centering
-		\includegraphics[scale=0.25]{./images/mrim-system.png}
+		\includegraphics[scale=0.25]{../Images/rails-system.png}
 	\caption{System Components}
 	\label{fig:mrim-system-components}
 \end{figure}
