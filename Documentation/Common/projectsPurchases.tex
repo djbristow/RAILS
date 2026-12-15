@@ -1,0 +1,137 @@
+\subsection{Purchases and Projects}
+The MongoDB collections supporting acquisition tracking, project planning, vendor management, and rolling stock replacement valuations within the system are defined. It brings together schemas for partner organizations (`mrcompanies`), modeling initiatives (`projects`), individual store transactions (`purchases`), and estimated equipment rebuild costs (`replacementCosts`) so budgeting, build progress, and valuation records stay linked.
+\subsubsection{mrcompanies}
+The mrcompanies collection holds directory and contact information for external organizations involved in the hobby, encompassing both retail vendors and component manufacturers. It centralizes each entity's name, business role, web and physical addresses, and contact channels so other records can reference consistent partner details.
+\begin{longtblr}[
+  caption = {MR Companies},
+  label = {tbl:mrcompanies},
+]{
+  colspec = {Q[l, 0.18\textwidth] Q[l, 0.11\textwidth] Q[l, 0.59\textwidth] c},
+  rowhead = 1,
+  rows = {font=\small},
+}
+\hline
+ \textbf{Field} & \textbf{Type} & \textbf{Description} & \textbf{Req'd} \\
+\hline
+\hline
+	name & String & The unique business label identifying a retailer, shop, or producer. & Yes \\ \hline
+	type & String & The business role or category of the organization (e.g., store, merchant, fabricator). & Yes \\ \hline
+	website & String & The uniform resource locator for the organization's online storefront or portal. & No \\ \hline
+	email & String & The electronic mail destination used for inquiries, orders, or customer service. & No \\ \hline
+	phone & String & The voice or SMS contact number associated with the business. & No \\ \hline
+	address & String & The street location or mailing destination where the business operates. & No \\ \hline
+	notes & String & Supplemental remarks, ordering hints, or account reminders tied to the business. & No \\ \hline
+\hline
+\end{longtblr}
+    
+\subsubsection{projects}
+The projects collection tracks self-contained modeling tasks, builds, and layout initiatives from planning through completion. It records core scheduling fields alongside optional rolling stock identifiers, priority rankings, and working notes to organize ongoing effort across the system.
+\begin{longtblr}[
+  caption = {Projects},
+  label = {tbl:projects},
+]{
+  colspec = {Q[l, 0.18\textwidth] Q[l, 0.11\textwidth] Q[l, 0.59\textwidth] c},
+  rowhead = 1,
+  rows = {font=\small},
+}
+\hline
+ \textbf{Field} & \textbf{Type} & \textbf{Description} & \textbf{Req'd} \\
+\hline
+\hline
+	title & String & The unique name assigned to identify an individual modeling effort or build task. & Yes \\ \hline
+	type & String & The category or classification of the undertaking (e.g., scenery, kitbash, rolling stock, wiring). & Yes \\ \hline
+	description & String & A narrative summary of the goals, scope, or planned work for the undertaking. & No \\ \hline
+	startdate & Date & The calendar day when work on the undertaking began or is scheduled to begin. & Yes \\ \hline
+	enddate & Date & The calendar day when the undertaking finished or is targeted for completion. & No \\ \hline
+	roadname & String & The operating railroad lettering or carrier livery associated with the effort. & No \\ \hline
+	roadnumbers & String & The reporting marks or equipment digits tied to the rolling stock or locomotives involved. & No \\ \hline
+	notes & String & Extra remarks, parts reminders, or progress observations recorded during work. & No \\ \hline
+	priority & Number & A numeric importance or urgency ranking on a scale from 1 to 10. & No \\ \hline
+\hline
+\end{longtblr}
+
+\subsubsection{purchases}
+The purchases collection logs individual store or vendor transactions where a single per-unit cost and quantity are recorded. Each document ties an expenditure to its date, merchant, item identifiers, pricing, and optional project or rolling stock context for budgeting and inventory traceability.
+\begin{longtblr}[
+  caption = {Purchases},
+  label = {tbl:purchases},
+]{
+  colspec = {Q[l, 0.18\textwidth] Q[l, 0.11\textwidth] Q[l, 0.59\textwidth] c},
+  rowhead = 1,
+  rows = {font=\small},
+}
+\hline
+ \textbf{Field} & \textbf{Type} & \textbf{Description} & \textbf{Req'd} \\
+\hline
+\hline
+	num & Number & A sequential or reference integer assigned to identify a single acquisition record. & No \\ \hline
+	date & Date & The calendar day on which the transaction or order took place. & Yes \\ \hline
+	store & String & The hobby shop, vendor, or merchant where the transaction was completed. & Yes \\ \hline
+	item & String & The catalog code, part number, or stock label of the acquired goods. & No \\ \hline
+	desciption & String & A summary of what was bought, including model details or packaging context. & Yes \\ \hline
+	manufacturer & String & The brand or producer that made the rolling stock, kit, or supply. & No \\ \hline
+	unitcost & Number & The price paid for one individual piece prior to multiplying by volume. & Yes \\ \hline
+	qty & Number & The count of identical pieces or units obtained in the transaction. & Yes \\ \hline
+	project & String & The layout section, build effort, or modeling task tied to the expenditure. & No \\ \hline
+	roadname & String & The operating railroad lettering or carrier livery displayed on the rolling stock. & No \\ \hline
+	roadnumbers & String & The reporting marks or equipment digits painted on the locomotive or car. & No \\ \hline
+	notes & String & Extra remarks, receipt reminders, or build ideas associated with the transaction. & No \\ \hline
+\hline
+\end{longtblr}
+
+\subsubsection{replacementCosts}
+The replacementCosts collection preserves point-in-time valuation records estimating what it would take to replace or rebuild specific rolling stock units. Beyond the overall estimate and item-level add-on breakdown, each record snapshots equipment and purchase context, custom modifications, and automated or manual valuation metadata.
+\begin{longtblr}[
+  caption = {Replacement Costs},
+  label = {tbl:replacement-costs},
+]{
+  colspec = {Q[l, 0.18\textwidth] Q[l, 0.11\textwidth] Q[l, 0.59\textwidth] c},
+  rowhead = 1,
+  rows = {font=\small},
+}
+\hline
+ \textbf{Field} & \textbf{Type} & \textbf{Description} & \textbf{Req'd} \\
+\hline
+\hline
+	breakdown & Object & A nested group of integer amounts itemizing how individual components contribute to the total figure. & Yes \\ \hline
+	breakdown.baseRetailValue & Integer & The starting market or catalog amount for an unmodified unit before upgrades. & Yes \\ \hline
+	breakdown.couplerAddOn & Integer & The extra amount added for knuckle-style aftermarket drawbars. & Yes \\ \hline
+	breakdown.dccDecoderAddOn & Integer & The extra amount added for an onboard digital command control electronics module. & Yes \\ \hline
+	breakdown.dccLaborAddOn & Integer & The extra amount added for workshop time spent installing digital control hardware. & Yes \\ \hline
+	breakdown.rfidTagAddOn & Integer & The extra amount added for a radio-frequency identification transponder. & Yes \\ \hline
+	breakdown.wheelAddOn & Integer & The extra amount added for metallic wheelsets. & Yes \\ \hline
+	context & Object & A nested group capturing snapshot details about the equipment and its acquisition at valuation time. & Yes \\ \hline
+	context.aarCode & String & The Association of American Railroads designation identifying the rolling stock class. & Yes \\ \hline
+	context.carType & String & The equipment category such as boxcar, hopper, gondola, flatcar, or locomotive. & Yes \\ \hline
+	context.insideLengthFt & Integer & The interior cargo bay measurement in prototype feet. & Yes \\ \hline
+	context.itemNumber & String & The manufacturer catalog or stock code for the unit. & Yes \\ \hline
+	context.manufacturer & String & The brand or builder that produced the unit. & Yes \\ \hline
+	context.numAxles & Integer & The count of wheelset shafts supporting the equipment. & Yes \\ \hline
+	context.project & String & The layout build effort or modeling task associated with the equipment. & Yes \\ \hline
+	context.purchaseDate & Date & The calendar day when the item was originally bought. & Yes \\ \hline
+	context.purchaseUnitCost & Double & The original per-unit price paid at acquisition as a floating-point figure. & Yes \\ \hline
+	context.roadName & String & The railroad lettering or carrier livery displayed on the equipment. & Yes \\ \hline
+	context.roadNumber & String & The reporting digits or fleet identifier painted on the unit. & Yes \\ \hline
+	context.scale & String & The dimensional ratio or modeling gauge such as HO, N, O, or S. & Yes \\ \hline
+	modifications & Object & A nested group recording after-market upgrades, electronics, and custom work applied to the unit. & Yes \\ \hline
+	modifications.customDetails & String & Notes on bespoke detailing, weathering, or physical alterations performed on the unit. & Yes \\ \hline
+	modifications.dccMode & String & The digital command control operating standard or configuration mode supported. & Yes \\ \hline
+	modifications.decoderModel & Mixed & The specific onboard command module hardware identifier, permitting either a string or null. & Yes \\ \hline
+	modifications.kadeeCouplers & Boolean & A true-or-false flag indicating whether magnetic knuckle drawbars are fitted. & Yes \\ \hline
+	modifications.metalWheels & Boolean & A true-or-false flag indicating whether non-plastic wheelsets are installed. & Yes \\ \hline
+	modifications.rfidTag & Boolean & A true-or-false flag indicating whether a radio-frequency identification transponder is present. & No \\ \hline
+	modifications.rfidTagType & String & The physical form factor of the transponder, restricted to either \texttt{DISC} or \texttt{GLASS}. & No \\ \hline
+	purchaseId & ObjectId & A reference identifier linking to the corresponding acquisition record. & Yes \\ \hline
+	repCost & Integer & The overall estimated sum required to acquire or rebuild an equivalent unit today. & Yes \\ \hline
+	rollingstockId & ObjectId & A reference identifier linking to the target locomotive or railcar record. & Yes \\ \hline
+	valuation & Object & A nested group containing metadata on how, when, and by what logic the estimate was produced. & Yes \\ \hline
+	valuation.agentVersion & String & The release label of the automated estimator or workflow that computed the figure. & Yes \\ \hline
+	valuation.confidence & String & An indicator of certainty or reliability for the calculated estimate. & Yes \\ \hline
+	valuation.method & String & The pricing strategy or rule set applied to determine the figure. & Yes \\ \hline
+	valuation.needsManualReview & Boolean & A true-or-false flag indicating whether a person should inspect the result before accepting it. & Yes \\ \hline
+	valuation.recalculate & Boolean & A true-or-false flag controlling whether the figure should be recomputed, defaulting to \texttt{false}. & Yes \\ \hline
+	valuation.rationale & String & An explanation of the reasoning and inputs behind the calculated figure. & Yes \\ \hline
+	valuation.valuedAt & Date & The timestamp or date when the estimate was generated. & Yes \\ \hline
+\hline
+\end{longtblr}
+
