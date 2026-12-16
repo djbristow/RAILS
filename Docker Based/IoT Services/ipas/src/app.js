@@ -39,6 +39,6 @@ app.post('/txt2voice', (req, res) => {
 });
 
 app.listen(process.env.PORT || 3014, () => {
-    console.log("IPAS started v1.1.0");
+    console.log("IPAS started v1.1.1");
     console.log("App listening on port 3014");
 });
