@@ -6,7 +6,7 @@
         Are you sure you want to delete this replacement cost record?
       </p>
       <p v-if="replacementCost">
-        <strong>Purchase ID:</strong> {{ replacementCost.purchaseId }}
+        <strong>Rolling Stock:</strong> {{ replacementCost.rollingStock || "Not available" }}
       </p>
     </v-card-text>
     <v-card-actions>

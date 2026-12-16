@@ -414,6 +414,71 @@ export default {
     }
     doc.save("purchases.pdf");
   },
+  printReplacementCosts(documents, purchases) {
+    const objectId = (value) => typeof value === "string" ? value : value?.$oid;
+    const purchaseNumbers = new Map(
+      purchases.map((purchase) => [objectId(purchase._id), purchase.num])
+    );
+    const formatter = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+    });
+    let total = 0;
+    const rows = documents.map((cost) => {
+      const amount = cost.repCost;
+      if ((typeof amount !== "number" && typeof amount !== "string") ||
+          (typeof amount === "string" && !amount.trim()) ||
+          !Number.isFinite(Number(amount))) {
+        throw new Error("A replacement cost record has an invalid cost.");
+      }
+      total += Number(amount);
+      const purchaseId = objectId(cost.purchaseId);
+      return {
+        roadName: cost.context?.roadName ?? "",
+        roadNumber: cost.context?.roadNumber ?? "",
+        purchaseNumber: purchaseId ? (purchaseNumbers.get(purchaseId) ?? "") : "",
+        method: cost.valuation?.method ?? "",
+        confidence: cost.valuation?.confidence ?? "",
+        rationale: cost.valuation?.rationale ?? "",
+        repCost: formatter.format(Number(amount)),
+      };
+    });
+    const doc = new jsPDF("l", "pt");
+    doc.text("Replacement Costs", 350, 30);
+    autoTable(doc, {
+      columns: [
+        { dataKey: "roadName", header: "Road Name" },
+        { dataKey: "roadNumber", header: "Road Number" },
+        { dataKey: "purchaseNumber", header: "Purchase Number" },
+        { dataKey: "method", header: "Valuation Method" },
+        { dataKey: "confidence", header: "Confidence" },
+        { dataKey: "rationale", header: "Rationale" },
+        { dataKey: "repCost", header: "Rep Cost" },
+      ],
+      body: rows,
+      foot: [
+        [{ content: "Total Cost", colSpan: 6 }, formatter.format(total)],
+        [{ content: "Report Date", colSpan: 6 }, moment().format("YYYY-MM-DD")],
+      ],
+      showFoot: "lastPage",
+      styles: { cellPadding: 3, fontSize: 8 },
+      columnStyles: {
+        roadName: { cellWidth: 100 },
+        roadNumber: { cellWidth: 65 },
+        purchaseNumber: { cellWidth: 65 },
+        method: { cellWidth: 75 },
+        confidence: { cellWidth: 70 },
+        repCost: { cellWidth: 75, halign: "right" },
+      },
+      theme: "striped",
+      margin: { top: 50 },
+      didDrawPage: (data) => {
+        doc.setFontSize(9);
+        doc.text(`Page ${doc.internal.getNumberOfPages()}`, data.settings.margin.left, doc.internal.pageSize.getHeight() - 10);
+      },
+    });
+    doc.save("replacement-costs.pdf");
+  },
   printMrCompanies(documents) {
     class Mrco {
       constructor(name, type, website, email, phone, address, notes) {

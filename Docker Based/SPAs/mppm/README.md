@@ -1,10 +1,9 @@
 # mppm
 
-David Bristow, 2019-2025
+David Bristow, 2019-2026
 
 ## Version
-v4.4.0 2026-12-12
-
+v4.4.1 2026-12-16
 
 **M**odel **P**roject and **P**urchase **M**anager is a MEVN application that provides a user with a web application to display, create and update information of the projects and purchased items. Additionally MPPM creates PDF reports of projects and purchases.
 
@@ -36,6 +35,10 @@ The Replacement Costs CSV export includes the complete records, their object
 IDs, purchase numbers, and road names and numbers. Nested fields are encoded as
 separate CSV columns such as `valuation.recalculate`. Replacement Costs export
 is not an import format.
+
+The Admin report selector also offers a Replacement Costs PDF, including
+rolling stock, purchase number (when available), valuation details, total cost,
+and report date.
 
 ## Vue 3 + Vite
 

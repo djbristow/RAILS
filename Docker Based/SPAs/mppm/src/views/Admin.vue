@@ -51,7 +51,8 @@
             <v-select
               label="Report"
               v-model="printCollection"
-              :items="['Purchases', 'Projects', 'MR Companies']"
+              :items="['Purchases', 'Projects', 'MR Companies', 'Replacement Costs']"
+              :disabled="printing"
             ></v-select>
           </v-col>
           <v-col cols="3">
@@ -80,9 +81,10 @@
             ></v-select>
           </v-col>
           <v-col cols="3">
-            <v-btn @click="printFile"> Print </v-btn>
+            <v-btn @click="printFile" :loading="printing"> Print </v-btn>
           </v-col>
         </v-row>
+        <p v-if="printError" style="color: #ff0000">{{ printError }}</p>
       </v-container>
     </div>
   </div>
@@ -116,6 +118,8 @@ const content = ref(null);
 const error = ref(null);
 const inFilename = ref([]);
 const printCollection = ref(null);
+const printing = ref(false);
+const printError = ref("");
 const purSortBy = ref(null);
 const projSortBy = ref(null);
 const breakType = ref(null);
@@ -299,36 +303,55 @@ const uploadFile = () => {
     };
   };
 }; // uploadFile
-const printFile = () => {
-  switch (printCollection.value) {
-    case "MR Companies":
-      PrintServices.printMrCompanies(mrcosStore.mrcos);
-      break;
-    case "Projects":
-      PrintServices.printProjects(
-        projSortBy.value,
-        breakType.value,
-        projectsStore.projects,
-        projectsStore.GET_UNIQUE_PROJECT_TYPES,
-      );
-      break;
-    case "Purchases":
-      if (purSortBy.value == "Date") {
-          breakType.value =  "Continuous";
-      }
-      PrintServices.printPurchases(
-        purSortBy.value,
-        breakType.value,
-        purchasesStore.purchases,
-        purchasesStore.GET_UNIQUE_PUR_STORES,
-        purchasesStore.GET_UNIQUE_PUR_PROJECTS,
-        purchasesStore.GET_UNIQUE_PUR_MANUFACTURERS
-      );
-      break;
+const printFile = async () => {
+  printError.value = "";
+  printing.value = true;
+  try {
+    switch (printCollection.value) {
+      case "MR Companies":
+        PrintServices.printMrCompanies(mrcosStore.mrcos);
+        break;
+      case "Projects":
+        await PrintServices.printProjects(
+          projSortBy.value,
+          breakType.value,
+          projectsStore.projects,
+          projectsStore.GET_UNIQUE_PROJECT_TYPES,
+        );
+        break;
+      case "Purchases":
+        if (purSortBy.value == "Date") {
+          breakType.value = "Continuous";
+        }
+        await PrintServices.printPurchases(
+          purSortBy.value,
+          breakType.value,
+          purchasesStore.purchases,
+          purchasesStore.GET_UNIQUE_PUR_STORES,
+          purchasesStore.GET_UNIQUE_PUR_PROJECTS,
+          purchasesStore.GET_UNIQUE_PUR_MANUFACTURERS
+        );
+        break;
+      case "Replacement Costs":
+        await Promise.all([
+          replacementCostsStore.GET_REPLACEMENT_COSTS(),
+          purchasesStore.GET_PURCHASES(),
+        ]);
+        PrintServices.printReplacementCosts(
+          replacementCostsStore.replacementCosts,
+          purchasesStore.purchases
+        );
+        break;
+    }
+    printCollection.value = null;
+    purSortBy.value = null;
+    projSortBy.value = null;
+    breakType.value = null;
+  } catch (error) {
+    printError.value = "Unable to create the report. " + error.message;
+    console.error("Report error:", error);
+  } finally {
+    printing.value = false;
   }
-  printCollection.value = null;
-  purSortBy.value = null;
-  projSortBy.value = null;
-  breakType.value = null;
 };
 </script>

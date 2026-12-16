@@ -1,7 +1,7 @@
 <template>
   <div class="xx">
     <h1>About Model Project & Purchase Manager</h1>
-    <h3>Version 4.4.0</h3>
+    <h3>Version 4.4.1</h3>
     <p>
       The Railway Administration and Information Logical System (RAILS) Model Railroad Purchases
       and Projects Manager is one of several applications in the RAILS family of applications.
@@ -10,7 +10,7 @@
       and projects. The application provides reports on the various elements as well as the
       ability to export and import CSV files.</p>
     <br>
-    <p>The user guide is available at: tbd</p>
+    <p>The user guide is available <a href="https://github.com/djbristow/RAILS/blob/master/Documentation/rails-MPPM.pdf" target="_blank">here.</a></p>
     <br>
     <hr>
     <p>The database has the following number of documents:</p>
